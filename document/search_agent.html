@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>search_agent.md</title>
+<meta http-equiv="Content-type" content="text/html;charset=UTF-8">
+
+<style>
+/* https://github.com/microsoft/vscode/blob/master/extensions/markdown-language-features/media/markdown.css */
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Microsoft Corporation. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+body {
+	font-family: var(--vscode-markdown-font-family, -apple-system, BlinkMacSystemFont, "Segoe WPC", "Segoe UI", "Ubuntu", "Droid Sans", sans-serif);
+	font-size: var(--vscode-markdown-font-size, 14px);
+	padding: 0 26px;
+	line-height: var(--vscode-markdown-line-height, 22px);
+	word-wrap: break-word;
+}
+
+#code-csp-warning {
+	position: fixed;
+	top: 0;
+	right: 0;
+	color: white;
+	margin: 16px;
+	text-align: center;
+	font-size: 12px;
+	font-family: sans-serif;
+	background-color:#444444;
+	cursor: pointer;
+	padding: 6px;
+	box-shadow: 1px 1px 1px rgba(0,0,0,.25);
+}
+
+#code-csp-warning:hover {
+	text-decoration: none;
+	background-color:#007acc;
+	box-shadow: 2px 2px 2px rgba(0,0,0,.25);
+}
+
+body.scrollBeyondLastLine {
+	margin-bottom: calc(100vh - 22px);
+}
+
+body.showEditorSelection .code-line {
+	position: relative;
+}
+
+body.showEditorSelection .code-active-line:before,
+body.showEditorSelection .code-line:hover:before {
+	content: "";
+	display: block;
+	position: absolute;
+	top: 0;
+	left: -12px;
+	height: 100%;
+}
+
+body.showEditorSelection li.code-active-line:before,
+body.showEditorSelection li.code-line:hover:before {
+	left: -30px;
+}
+
+.vscode-light.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(0, 0, 0, 0.15);
+}
+
+.vscode-light.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(0, 0, 0, 0.40);
+}
+
+.vscode-light.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+.vscode-dark.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(255, 255, 255, 0.4);
+}
+
+.vscode-dark.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(255, 255, 255, 0.60);
+}
+
+.vscode-dark.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+.vscode-high-contrast.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(255, 160, 0, 0.7);
+}
+
+.vscode-high-contrast.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(255, 160, 0, 1);
+}
+
+.vscode-high-contrast.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+img {
+	max-width: 100%;
+	max-height: 100%;
+}
+
+a {
+	text-decoration: none;
+}
+
+a:hover {
+	text-decoration: underline;
+}
+
+a:focus,
+input:focus,
+select:focus,
+textarea:focus {
+	outline: 1px solid -webkit-focus-ring-color;
+	outline-offset: -1px;
+}
+
+hr {
+	border: 0;
+	height: 2px;
+	border-bottom: 2px solid;
+}
+
+h1 {
+	padding-bottom: 0.3em;
+	line-height: 1.2;
+	border-bottom-width: 1px;
+	border-bottom-style: solid;
+}
+
+h1, h2, h3 {
+	font-weight: normal;
+}
+
+table {
+	border-collapse: collapse;
+}
+
+table > thead > tr > th {
+	text-align: left;
+	border-bottom: 1px solid;
+}
+
+table > thead > tr > th,
+table > thead > tr > td,
+table > tbody > tr > th,
+table > tbody > tr > td {
+	padding: 5px 10px;
+}
+
+table > tbody > tr + tr > td {
+	border-top: 1px solid;
+}
+
+blockquote {
+	margin: 0 7px 0 5px;
+	padding: 0 16px 0 10px;
+	border-left-width: 5px;
+	border-left-style: solid;
+}
+
+code {
+	font-family: Menlo, Monaco, Consolas, "Droid Sans Mono", "Courier New", monospace, "Droid Sans Fallback";
+	font-size: 1em;
+	line-height: 1.357em;
+}
+
+body.wordWrap pre {
+	white-space: pre-wrap;
+}
+
+pre:not(.hljs),
+pre.hljs code > div {
+	padding: 16px;
+	border-radius: 3px;
+	overflow: auto;
+}
+
+pre code {
+	color: var(--vscode-editor-foreground);
+	tab-size: 4;
+}
+
+/** Theming */
+
+.vscode-light pre {
+	background-color: rgba(220, 220, 220, 0.4);
+}
+
+.vscode-dark pre {
+	background-color: rgba(10, 10, 10, 0.4);
+}
+
+.vscode-high-contrast pre {
+	background-color: rgb(0, 0, 0);
+}
+
+.vscode-high-contrast h1 {
+	border-color: rgb(0, 0, 0);
+}
+
+.vscode-light table > thead > tr > th {
+	border-color: rgba(0, 0, 0, 0.69);
+}
+
+.vscode-dark table > thead > tr > th {
+	border-color: rgba(255, 255, 255, 0.69);
+}
+
+.vscode-light h1,
+.vscode-light hr,
+.vscode-light table > tbody > tr + tr > td {
+	border-color: rgba(0, 0, 0, 0.18);
+}
+
+.vscode-dark h1,
+.vscode-dark hr,
+.vscode-dark table > tbody > tr + tr > td {
+	border-color: rgba(255, 255, 255, 0.18);
+}
+
+</style>
+
+<style>
+/* Tomorrow Theme */
+/* http://jmblog.github.com/color-themes-for-google-code-highlightjs */
+/* Original theme - https://github.com/chriskempson/tomorrow-theme */
+
+/* Tomorrow Comment */
+.hljs-comment,
+.hljs-quote {
+	color: #8e908c;
+}
+
+/* Tomorrow Red */
+.hljs-variable,
+.hljs-template-variable,
+.hljs-tag,
+.hljs-name,
+.hljs-selector-id,
+.hljs-selector-class,
+.hljs-regexp,
+.hljs-deletion {
+	color: #c82829;
+}
+
+/* Tomorrow Orange */
+.hljs-number,
+.hljs-built_in,
+.hljs-builtin-name,
+.hljs-literal,
+.hljs-type,
+.hljs-params,
+.hljs-meta,
+.hljs-link {
+	color: #f5871f;
+}
+
+/* Tomorrow Yellow */
+.hljs-attribute {
+	color: #eab700;
+}
+
+/* Tomorrow Green */
+.hljs-string,
+.hljs-symbol,
+.hljs-bullet,
+.hljs-addition {
+	color: #718c00;
+}
+
+/* Tomorrow Blue */
+.hljs-title,
+.hljs-section {
+	color: #4271ae;
+}
+
+/* Tomorrow Purple */
+.hljs-keyword,
+.hljs-selector-tag {
+	color: #8959a8;
+}
+
+.hljs {
+	display: block;
+	overflow-x: auto;
+	color: #4d4d4c;
+	padding: 0.5em;
+}
+
+.hljs-emphasis {
+	font-style: italic;
+}
+
+.hljs-strong {
+	font-weight: bold;
+}
+</style>
+
+<style>
+/*
+ * Markdown PDF CSS
+ */
+
+ body {
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe WPC", "Segoe UI", "Ubuntu", "Droid Sans", sans-serif, "Meiryo";
+	padding: 0 12px;
+}
+
+pre {
+	background-color: #f8f8f8;
+	border: 1px solid #cccccc;
+	border-radius: 3px;
+	overflow-x: auto;
+	white-space: pre-wrap;
+	overflow-wrap: break-word;
+}
+
+pre:not(.hljs) {
+	padding: 23px;
+	line-height: 19px;
+}
+
+blockquote {
+	background: rgba(127, 127, 127, 0.1);
+	border-color: rgba(0, 122, 204, 0.5);
+}
+
+.emoji {
+	height: 1.4em;
+}
+
+code {
+	font-size: 14px;
+	line-height: 19px;
+}
+
+/* for inline code */
+:not(pre):not(.hljs) > code {
+	color: #C9AE75; /* Change the old color so it seems less like an error */
+	font-size: inherit;
+}
+
+/* Page Break : use <div class="page"/> or <div class="page"></div> to insert page break
+-------------------------------------------------------- */
+.page {
+	page-break-after: always;
+}
+
+</style>
+
+<script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
+</head>
+<body>
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: document.body.classList.contains('vscode-dark') || document.body.classList.contains('vscode-high-contrast')
+          ? 'dark'
+          : 'default'
+    });
+  </script>
+<h1 id="プロジェクト概要">プロジェクト概要</h1>
+<ul>
+<li>本アプリは、過去の実装知識や技術情報を蓄積し、技術選定時の「調べ直しコスト」を下げることを目的としたローカル動作の作業効率化エージェントです。<br>蓄積した知識に対する検索（RAG）とLLMを組み合わせることで、単なるキーワード検索ではなく「技術スタックを渡すと、根拠付きで提案・注意点・代替案・バージョン整合を返す」ところまでを一つのアプリ内で完結させることを目指しました。</li>
+<li>個人の業務効率化用途を想定しているため、コストをかけずに検証・改善を繰り返せることを重視し、ローカルLLMの利用を前提に、外部APIの従量課金が発生しない範囲で設計しています。</li>
+</ul>
+<h1 id="想定ユースケース">想定ユースケース</h1>
+<ul>
+<li>新しいアプリ開発や技術選定の際に「前に似た構成をどう実装したか」「このライブラリのバージョンは組み合わせとして問題ないか」を、蓄積した知識を根拠に即座に確認・判断できることを想定しています。</li>
+</ul>
+<h1 id="システム構成図">システム構成図</h1>
+<ul>
+<li>知識登録フロー：ドキュメント入力→埋め込み生成（Ollama）→データベース登録（SQLite／グラフDB）</li>
+<li>質問応答フロー：質問入力→検索プラン生成→知識検索＋Web検索→LLM回答生成→根拠検証→出典付き回答（根拠がなければ「見つからない」と回答）</li>
+<li>提案フロー：技術スタック入力→関連知識の検索→提案・注意点・代替案・バージョン整合の出力</li>
+</ul>
+<h1 id="技術構成">技術構成</h1>
+<ul>
+<li>Python
+<ul>
+<li>LLM連携やテキスト処理との親和性が高く、標準ライブラリ中心で軽量に構築できるため選択しました。</li>
+</ul>
+</li>
+<li>Ollama（ローカルLLM）
+<ul>
+<li>OpenAI APIやClaude APIなどのクラウドAPIも検討しましたが、個人開発であるため、従量課金のコストをかけずに検証できる点と、知識データを外部に送信せずローカルで完結できる点を優先しました。<br>回答生成と埋め込み生成の両方をローカルモデルで担える点も選択理由です（運用モデル：回答＝qwen2.5:3b、埋め込み＝mxbai-embed-large）。</li>
+</ul>
+</li>
+<li>ローカルWeb UI（Python標準ライブラリのHTTPサーバー＋HTML/JavaScript）
+<ul>
+<li>インストール不要でブラウザから利用でき、検証サイクルを速く回せるため選択しました。</li>
+</ul>
+</li>
+<li>SQLite
+<ul>
+<li>軽量かつ高速のデータベースであり、ローカルで動作するアプリのため選択しました。登録ドキュメントと埋め込みベクトルの保存に利用しています。</li>
+</ul>
+</li>
+<li>kuzu（グラフデータベース）
+<ul>
+<li>知識同士の関係（技術・ライブラリ・バージョン等のつながり）を扱うため、トリプル（主語・述語・目的語）の保存先として選択しました。</li>
+</ul>
+</li>
+<li>DuckDuckGo検索
+<ul>
+<li>APIキー不要でWeb検索を組み込めるため、蓄積知識にない最新情報の補完用に選択しました。<br><br></li>
+</ul>
+</li>
+</ul>
+<h1 id="課題認識">課題認識</h1>
+<ul>
+<li>AIを活用した開発を重ねる中で、過去の実装知識や技術的な判断の根拠が散らばり、新しい開発のたびに同じ調査を繰り返すことに課題を感じました。<br>汎用的なAIへの質問では「自分の蓄積した知識に基づく回答」にはならず、出典も曖昧なため、蓄積した知識を根拠として明示しながら提案まで返せる専用エージェントを自作しようと思いました。</li>
+</ul>
+<h1 id="設計判断">設計判断</h1>
+<ul>
+<li>クラウドLLM APIではなくローカルLLM（Ollama）を選択した理由
+<ul>
+<li>従量課金なしで何度でも検証でき、知識データを外部送信しないため</li>
+</ul>
+</li>
+<li>RAG（検索拡張生成）を採用した理由
+<ul>
+<li>回答の根拠を蓄積知識に限定し、出典とスコアを提示できるようにするため。根拠がない場合は推測で答えず「見つからない」と返す設計にしました。</li>
+</ul>
+</li>
+<li>回答の自己検証ループに上限を設けた理由
+<ul>
+<li>回答生成後に「根拠資料と裏付けが取れているか」をLLM自身に検証させ、不合格なら再回答させることで品質を担保しました。一方で、無限ループを防ぐため再回答は最大1回までとし、不合格でも注記付きで返す設計にしました。同様に検索プランの再計画も最大1回、サブ質問の分割も最大3件に制限しています。</li>
+</ul>
+</li>
+<li>トリプル抽出を自動登録ではなく「候補＋承認制」にした理由
+<ul>
+<li>小規模モデルによる抽出は品質にばらつきがあり、誤った関係を自動でグラフに登録すると知識ベース全体の信頼性が下がるため、候補を提示して承認されたものだけを登録する設計にしました。
+<br><br></li>
+</ul>
+</li>
+</ul>
+<h1 id="構成機能">構成・機能</h1>
+<ul>
+<li>ユーザーができること
+<ul>
+<li>技術情報や実装メモなどのドキュメントを知識として登録する</li>
+<li>登録した知識を根拠に、出典とスコア付きで質問への回答を得る</li>
+<li>根拠のない質問には「見つからない」と返ってくるため、回答の信頼範囲が分かる</li>
+<li>技術スタックを渡して、提案・注意点・代替案・バージョン整合の確認を行う</li>
+<li>ドキュメントから抽出されたトリプル候補を確認し、承認したものだけをグラフDBへ登録する</li>
+</ul>
+</li>
+</ul>
+<h1 id="工夫した点難しかった点">工夫した点・難しかった点</h1>
+<ul>
+<li>根拠検証の仕組みを工夫しました。回答をそのまま返すのではなく、検証結果に応じて再回答させることで、根拠の薄い回答を減らす構成にしました。検証が厳しすぎると正常な回答まで不合格になる問題もあり、「再回答は最大1回、不合格なら注記付きで返す」という落としどころの設計に苦労しました。<br>また、実機（自宅PC）の小規模モデル（qwen2.5:3b）で検証したところ、動作自体は確認できた一方、提案文の言い換えが固定見出しからずれる、バージョンが「0.11.3」ではなく「11.3」と返るなど、モデル規模に起因する文面品質の限界も確認しました。
+<br><br></li>
+</ul>
+<h1 id="開発中に得た学び">開発中に得た学び</h1>
+<ul>
+<li>グラフデータベースによる知識の関係表現と、抽出品質と自動化のトレードオフを学びました</li>
+<li>LLMの回答を検証し、不合格なら再回答させる自己検証の仕組みと、再試行回数に上限を設けて無限ループを防ぐ制御設計を学びました</li>
+<li>根拠となる知識がない場合は推測で答えず「見つからない」と返すなど、LLMの誤答（ハルシネーション）を抑えるための設計判断を学びました
+<br><br></li>
+</ul>
+<h1 id="今後追加したい機能">今後追加したい機能</h1>
+<ul>
+<li>回答品質向上のための、より大きなモデル（8B級）への切り替え</li>
+<li>トリプル抽出の精度改善</li>
+<li>バージョン表記の正確性など、検証で見つかった文面品質の改善</li>
+</ul>
+
+</body>
+</html>
